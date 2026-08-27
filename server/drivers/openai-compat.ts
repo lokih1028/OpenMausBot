@@ -346,10 +346,20 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
       return { state: "available", authenticated: true, version: null, billing: "metered" };
     };
 
+    const resolvedDisplayName =
+      input.displayName ||
+      (config.url.includes("commandcode.ai")
+        ? "Command Code"
+        : config.url.includes("openrouter.ai")
+          ? "OpenRouter"
+          : config.url.includes("groq.com")
+            ? "Groq"
+            : "OpenAI-compatible");
+
     return {
       instanceId,
       driverKind: DRIVER_KIND,
-      displayName: input.displayName,
+      displayName: resolvedDisplayName,
       enabled: input.enabled,
       get models() {
         return catalog;

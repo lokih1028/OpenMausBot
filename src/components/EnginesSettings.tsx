@@ -118,7 +118,7 @@ function CustomPicker({ instance, cliDefault, onClose, onSaved }: {
             disabled={busy}
             className="w-full appearance-none rounded-lg border border-hairline/40 bg-inset px-3 py-2 pr-8 font-mono text-[12px] text-ink focus:border-hairline focus:outline-none disabled:opacity-50"
           >
-            <option value="">Select a detected binary…</option>
+            <option value="">选择已检测到的可执行文件…</option>
             {candidates.map((p) => (
               <option key={p} value={p}>{p}</option>
             ))}
@@ -136,7 +136,7 @@ function CustomPicker({ instance, cliDefault, onClose, onSaved }: {
           if (!value || !dirty) return; // nothing to save — same hint the disabled button gives
           save();
         }}
-        placeholder={candidates?.length ? "Enter path manually…" : "/absolute/path/to/cli"}
+        placeholder={candidates?.length ? "手动输入路径…" : "/cli/可执行文件绝对路径"}
         aria-label={`${instance.displayName} custom CLI path`}
         spellCheck={false}
         disabled={busy}
@@ -146,13 +146,13 @@ function CustomPicker({ instance, cliDefault, onClose, onSaved }: {
         <div role="alert" className="flex gap-1.5 rounded-lg border border-warning/25 bg-warning/10 px-2.5 py-2 text-[12px] leading-relaxed text-warning">
           <TriangleAlert size={13} className="mt-0.5 shrink-0" />
           <span>
-            Test failed — {probe.message}
-            {" "}Register this path anyway?
+            测试失败：{probe.message}
+            {" "}仍要注册此路径吗？
           </span>
         </div>
       )}
       {probe?.ok && probe.version && (
-        <div className="text-[12px] text-success">Test passed — {probe.version}</div>
+        <div className="text-[12px] text-success">测试通过：{probe.version}</div>
       )}
       {error && <div role="alert" className="text-[12px] text-danger">{error}</div>}
       <div className="flex justify-end gap-2">
@@ -161,7 +161,7 @@ function CustomPicker({ instance, cliDefault, onClose, onSaved }: {
           disabled={busy}
           className="rounded-lg px-3 py-1.5 text-[13px] text-ink-secondary hover:bg-raised/50 hover:text-ink disabled:opacity-50"
         >
-          Cancel
+          取消
         </button>
         {probe && !probe.ok ? (
           <>
@@ -170,14 +170,14 @@ function CustomPicker({ instance, cliDefault, onClose, onSaved }: {
               disabled={busy}
               className="rounded-lg px-3 py-1.5 text-[13px] text-ink-secondary hover:bg-raised/50 hover:text-ink disabled:opacity-50"
             >
-              Edit path
+              修改路径
             </button>
             <button
               onClick={() => persist()}
               disabled={busy}
               className="flex items-center gap-1.5 rounded-lg bg-raised px-3 py-1.5 text-[13px] text-danger hover:bg-raised-hover disabled:opacity-50"
             >
-              {saving ? <Loader2 size={13} className="animate-spin" /> : "Save anyway"}
+              {saving ? <Loader2 size={13} className="animate-spin" /> : "仍然保存"}
             </button>
           </>
         ) : (
@@ -190,7 +190,7 @@ function CustomPicker({ instance, cliDefault, onClose, onSaved }: {
               "disabled:cursor-not-allowed disabled:opacity-50",
             )}
           >
-            {busy ? <Loader2 size={13} className="animate-spin" /> : <><Check size={13} />Save</>}
+            {busy ? <Loader2 size={13} className="animate-spin" /> : <><Check size={13} />保存</>}
           </button>
         )}
       </div>
@@ -243,7 +243,7 @@ function EngineRow({ instance }: { instance: InstanceInfo }) {
           </span>
         ) : (
           instance.cliDefault && (
-            <span className="truncate text-[11px] text-ink-secondary">{instance.cliDefault} · default</span>
+            <span className="truncate text-[11px] text-ink-secondary">{instance.cliDefault} · 默认</span>
           )
         )}
         <span className="flex-1" />
@@ -253,7 +253,7 @@ function EngineRow({ instance }: { instance: InstanceInfo }) {
             disabled={switching}
             className="shrink-0 text-[11.5px] text-ink-secondary hover:text-ink disabled:opacity-50"
           >
-            {switching ? "Resetting…" : "Reset"}
+            {switching ? "重置中…" : "重置"}
           </button>
         )}
         <button
@@ -264,7 +264,7 @@ function EngineRow({ instance }: { instance: InstanceInfo }) {
             open ? "bg-accent/15 text-accent" : "text-ink-secondary hover:bg-raised/50 hover:text-ink",
           )}
         >
-          Set CLI…
+          配置 CLI…
         </button>
       </div>
       {error && <div role="alert" className="mt-1 text-[12px] text-danger">{error}</div>}
@@ -290,17 +290,17 @@ export function EnginesSettings() {
   return (
     <div className="flex flex-col gap-5">
       {rows.length === 0 && (
-        <div className="text-[13px] text-ink-secondary">No CLI engines detected yet.</div>
+        <div className="text-[13px] text-ink-secondary">暂未检测到本地 CLI 引擎。</div>
       )}
       {(() => {
         const { subscription, custom } = splitEngineRail(rows);
         return (
           <>
-            {subscription.length > 0 && <EngineGroupLabel>Cloud</EngineGroupLabel>}
+            {subscription.length > 0 && <EngineGroupLabel>云端 / 订阅</EngineGroupLabel>}
             {subscription.map((i) => (
               <EngineRow key={i.instanceId} instance={i} />
             ))}
-            {custom.length > 0 && <EngineGroupLabel className="pt-1">Local</EngineGroupLabel>}
+            {custom.length > 0 && <EngineGroupLabel className="pt-1">本地引擎</EngineGroupLabel>}
             {custom.map((i) => (
               <EngineRow key={i.instanceId} instance={i} />
             ))}
@@ -308,8 +308,7 @@ export function EnginesSettings() {
         );
       })()}
       <div className="text-[12px] leading-relaxed text-ink-secondary">
-        Set CLI points an engine at a specific binary — a versioned build, a wrapper script, or an
-        absolute path. Saving reloads providers and interrupts any running turns.
+        配置 CLI 可将引擎指向特定的本地可执行文件（如特定版本构建、包装脚本或绝对路径）。保存后将热重载提供商配置并重置正在进行的会话。
       </div>
     </div>
   );

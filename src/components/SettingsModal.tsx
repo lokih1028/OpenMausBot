@@ -1,9 +1,5 @@
-// App settings, as a real modal with sections rather than one long panel.
-// Per-bot settings (persona, model, computer) stay in SettingsPanel — this
-// is the stuff shared by every bot: who you are, your keys, and the
-// machine your bots can borrow.
 import { useEffect, useRef, useState } from "react";
-import { Coins, KeyRound, Monitor, Search, Smartphone, Terminal, User, X } from "lucide-react";
+import { Coins, Globe, KeyRound, Monitor, Search, Smartphone, Terminal, User, X } from "lucide-react";
 import { api, useStore, type AppSettingsSection, type ConfigStatus } from "@/state/store";
 import { analyticsEnabled, setAnalyticsEnabled } from "@/lib/analytics";
 import { skillRecorderEnabled } from "@/lib/feature-flags";
@@ -17,25 +13,47 @@ import { UsageSection } from "./UsageSection";
 import { SkinPicker } from "./SkinPicker";
 import { RoomTurnTimeoutSettings } from "./RoomTurnTimeoutSettings";
 import { TranscriptionSettings } from "./TranscriptionSettings";
+import { useTranslation, type Language } from "@/i18n";
 import { cn } from "@/lib/cn";
 
 const SECTIONS: Array<{
   id: AppSettingsSection;
-  label: string;
+  labelZh: string;
+  labelEn: string;
   icon: typeof User;
   keywords: string[];
 }> = [
-  { id: "general", label: "General", icon: User, keywords: ["profile", "name", "email", "skin", "theme", "appearance", "analytics", "updates"] },
-  { id: "connections", label: "Connections", icon: KeyRound, keywords: ["keys", "api", "composio", "box", "xai", "vps"] },
-  { id: "engines", label: "Engines", icon: Terminal, keywords: ["models", "claude", "grok", "providers", "cli"] },
-  { id: "companion", label: "Phone", icon: Smartphone, keywords: ["companion", "phone", "pair", "mobile"] },
-  { id: "computer", label: "Local VM", icon: Monitor, keywords: ["vm", "virtual", "desktop"] },
-  { id: "usage", label: "Usage", icon: Coins, keywords: ["tokens", "cost", "billing"] },
+  { id: "general", labelZh: "常规设置", labelEn: "General", icon: User, keywords: ["profile", "name", "email", "skin", "theme", "appearance", "analytics", "updates", "语言", "主题", "个人资料"] },
+  { id: "connections", labelZh: "连接与密钥", labelEn: "Connections", icon: KeyRound, keywords: ["keys", "api", "composio", "box", "xai", "vps", "密钥", "接口"] },
+  { id: "engines", labelZh: "本地引擎", labelEn: "Engines", icon: Terminal, keywords: ["models", "claude", "grok", "providers", "cli", "引擎", "模型"] },
+  { id: "companion", labelZh: "手机配对", labelEn: "Phone", icon: Smartphone, keywords: ["companion", "phone", "pair", "mobile", "手机", "移动端"] },
+  { id: "computer", labelZh: "本地虚拟机", labelEn: "Local VM", icon: Monitor, keywords: ["vm", "virtual", "desktop", "虚拟机", "沙箱"] },
+  { id: "usage", labelZh: "用量统计", labelEn: "Usage", icon: Coins, keywords: ["tokens", "cost", "billing", "用量", "费用"] },
 ];
 
-function sectionMatches(section: (typeof SECTIONS)[number], query: string): boolean {
+function sectionMatches(section: (typeof SECTIONS)[number], query: string, lang: Language): boolean {
   if (!query) return true;
-  return [section.label, ...section.keywords].some((part) => part.toLowerCase().includes(query));
+  const label = lang === "zh-CN" ? section.labelZh : section.labelEn;
+  return [label, section.labelZh, section.labelEn, ...section.keywords].some((part) => part.toLowerCase().includes(query));
+}
+
+function LanguageRow() {
+  const { language, setLanguage } = useTranslation();
+  return (
+    <Card title={language === "zh-CN" ? "界面语言 (Language)" : "Language / 界面语言"} subtitle={language === "zh-CN" ? "选择 OpenMausBot 的界面显示语言，设置即时生效。" : "Select interface language. Applies instantly."}>
+      <div className="flex items-center gap-2">
+        <Globe size={16} className="text-ink-secondary" />
+        <select
+          value={language}
+          onChange={(e) => setLanguage(e.target.value as Language)}
+          className="rounded-lg border border-hairline/40 bg-inset px-3 py-1.5 text-[13px] text-ink focus:border-hairline focus:outline-none"
+        >
+          <option value="zh-CN">简体中文 (Simplified Chinese)</option>
+          <option value="en-US">English (US)</option>
+        </select>
+      </div>
+    </Card>
+  );
 }
 
 /** Name + email, persisted to /api/config {profile} on blur. */
@@ -247,18 +265,20 @@ function DiagnosticsRow() {
 
 export function SettingsModal() {
   const { state, dispatch } = useStore();
+  const { language } = useTranslation();
   const section = state.appSettingsSection;
   const dialogRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
-  const visibleSections = SECTIONS.filter((entry) => sectionMatches(entry, q));
+  const visibleSections = SECTIONS.filter((entry) => sectionMatches(entry, q, language));
+  const currentSection = SECTIONS.find((s) => s.id === section);
 
   useEffect(() => {
-    const visible = SECTIONS.filter((entry) => sectionMatches(entry, q));
+    const visible = SECTIONS.filter((entry) => sectionMatches(entry, q, language));
     if (visible.some((entry) => entry.id === section)) return;
     const first = visible[0];
     if (first) dispatch({ type: "toggleAppSettings", open: true, section: first.id });
-  }, [dispatch, q, section]);
+  }, [dispatch, q, section, language]);
 
   useEffect(() => {
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -319,7 +339,7 @@ export function SettingsModal() {
         {/* section nav */}
         <nav className="flex w-[190px] shrink-0 flex-col gap-0.5 border-r border-hairline/40 p-3">
           <div id="app-settings-title" className="px-2 pb-2 pt-1 text-[15px] font-semibold text-ink">
-            Settings
+            {language === "zh-CN" ? "系统设置" : "Settings"}
           </div>
           <div className="mb-1.5 flex items-center gap-2 rounded-lg bg-control/70 px-2.5 py-1.5">
             <Search size={14} className="shrink-0 text-ink-secondary" />
@@ -332,17 +352,17 @@ export function SettingsModal() {
                 if (query) setQuery("");
                 else dispatch({ type: "toggleAppSettings", open: false });
               }}
-              placeholder="Search"
+              placeholder={language === "zh-CN" ? "搜索设置项…" : "Search"}
               aria-label="Search settings"
               className="w-full bg-transparent text-[13px] text-ink placeholder:text-ink-secondary focus:outline-none"
             />
           </div>
           {visibleSections.length === 0 && (
             <div className="px-2.5 py-4 text-[12.5px] leading-relaxed text-ink-secondary">
-              Nothing matches “{query.trim()}”
+              {language === "zh-CN" ? `未找到匹配 “${query.trim()}” 的项` : `Nothing matches “${query.trim()}”`}
             </div>
           )}
-          {visibleSections.map(({ id, label, icon: Icon }) => (
+          {visibleSections.map(({ id, labelZh, labelEn, icon: Icon }) => (
             <button
               key={id}
               onClick={() => dispatch({ type: "toggleAppSettings", open: true, section: id })}
@@ -353,7 +373,7 @@ export function SettingsModal() {
               )}
             >
               <Icon size={15} />
-              {label}
+              {language === "zh-CN" ? labelZh : labelEn}
             </button>
           ))}
         </nav>
@@ -361,7 +381,7 @@ export function SettingsModal() {
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-center justify-between px-5 py-3">
             <span className="text-[15px] font-semibold text-ink">
-              {SECTIONS.find((s) => s.id === section)?.label}
+              {currentSection ? (language === "zh-CN" ? currentSection.labelZh : currentSection.labelEn) : ""}
             </span>
             <button
               onClick={() => dispatch({ type: "toggleAppSettings", open: false })}
@@ -375,13 +395,23 @@ export function SettingsModal() {
           <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5">
             {section === "general" && (
               <>
-                <Card title="Profile" subtitle="Shown in the sidebar. Saved as you go.">
+                <LanguageRow />
+                <Card
+                  title={language === "zh-CN" ? "个人资料" : "Profile"}
+                  subtitle={language === "zh-CN" ? "在侧边栏显示，修改后即时保存。" : "Shown in the sidebar. Saved as you go."}
+                >
                   <ProfileFields />
                 </Card>
-                <Card title="Skin" subtitle="Applies instantly and is remembered on this machine.">
+                <Card
+                  title={language === "zh-CN" ? "外观皮肤" : "Skin"}
+                  subtitle={language === "zh-CN" ? "即时生效并保存在本机。" : "Applies instantly and is remembered on this machine."}
+                >
                   <SkinPicker />
                 </Card>
-                <Card title="Channel turns" subtitle="Set one maximum duration for every bot turn in a channel.">
+                <Card
+                  title={language === "zh-CN" ? "频道单轮超时" : "Channel turns"}
+                  subtitle={language === "zh-CN" ? "设置频道内每个智能体单轮响应的最大超时时间。" : "Set one maximum duration for every bot turn in a channel."}
+                >
                   <RoomTurnTimeoutSettings />
                 </Card>
                 <ExperimentalFeaturesRow />
@@ -393,13 +423,13 @@ export function SettingsModal() {
 
             {section === "connections" && (
               <Card
-                title="Connections"
-                subtitle="Connected apps work automatically in the installed app. Other optional service keys stay on this computer."
+                title={language === "zh-CN" ? "连接与密钥" : "Connections"}
+                subtitle={language === "zh-CN" ? "已安装应用自动支持三方连接，其余可选服务密钥仅保存在本机。" : "Connected apps work automatically in the installed app. Other optional service keys stay on this computer."}
               >
                 <div className="flex flex-col gap-4">
                   {state.config?.composio.mode === "managed" ? (
                     <div className="rounded-lg border border-success/25 bg-success/10 px-3 py-2 text-[13px] text-success">
-                      Connected apps service is ready
+                      {language === "zh-CN" ? "已连接应用服务已就绪" : "Connected apps service is ready"}
                     </div>
                   ) : null}
                   <TranscriptionSettings />
@@ -407,7 +437,9 @@ export function SettingsModal() {
                   <VpsConnection />
                   <ApiKeyRow section="opencodeGo" />
                   <details className="rounded-lg border border-hairline/40 bg-inset px-3 py-2">
-                    <summary className="cursor-pointer text-[13px] text-ink-secondary">Self-host connected apps</summary>
+                    <summary className="cursor-pointer text-[13px] text-ink-secondary">
+                      {language === "zh-CN" ? "自建/私有化部署已连接应用 (Self-host)" : "Self-host connected apps"}
+                    </summary>
                     <div className="mt-3">
                       <ApiKeyRow section="composio" />
                     </div>
@@ -417,7 +449,10 @@ export function SettingsModal() {
             )}
 
             {section === "engines" && (
-              <Card title="Engine CLIs" subtitle="Which binary each engine runs. Saved as you go.">
+              <Card
+                title={language === "zh-CN" ? "本地 CLI 引擎" : "Engine CLIs"}
+                subtitle={language === "zh-CN" ? "配置各引擎调用的本地可执行文件，修改后即时保存。" : "Which binary each engine runs. Saved as you go."}
+              >
                 <EnginesSettings />
               </Card>
             )}

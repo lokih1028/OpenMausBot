@@ -40,32 +40,32 @@ function BotUsageCard({ bot }: { bot: Bot }) {
   return (
     <div className="rounded-xl bg-card p-4">
       <div className="flex items-baseline justify-between">
-        <div className="text-[15px] font-medium text-ink">Usage</div>
+        <div className="text-[15px] font-medium text-ink">用量消耗</div>
         <button
           onClick={() => dispatch({ type: "toggleAppSettings", open: true, section: "usage" })}
           className="text-[12px] text-ink-secondary hover:text-ink"
         >
-          All bots →
+          全部智能体 →
         </button>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-3 text-[13px]">
         <div>
-          <div className="text-[11.5px] uppercase tracking-wide text-ink-secondary">Turns</div>
+          <div className="text-[11.5px] uppercase tracking-wide text-ink-secondary">轮次</div>
           <div className="mt-0.5 tabular-nums text-ink">{usage.turns}</div>
         </div>
         <div>
-          <div className="text-[11.5px] uppercase tracking-wide text-ink-secondary">Tokens</div>
-          <div className="mt-0.5 tabular-nums text-ink" title={`${formatTokens(usage.input)} in · ${formatTokens(usage.output)} out`}>
+          <div className="text-[11.5px] uppercase tracking-wide text-ink-secondary">Token</div>
+          <div className="mt-0.5 tabular-nums text-ink" title={`${formatTokens(usage.input)} 输入 · ${formatTokens(usage.output)} 输出`}>
             {formatTokens(usage.input + usage.output)}
           </div>
         </div>
         <div>
-          <div className="text-[11.5px] uppercase tracking-wide text-ink-secondary">Cost</div>
+          <div className="text-[11.5px] uppercase tracking-wide text-ink-secondary">估算成本</div>
           <div className="mt-0.5 tabular-nums text-ink">{hasFiniteCost(usage.costUsd) ? formatUsd(usage.costUsd) : "—"}</div>
         </div>
       </div>
       <div className="mt-2 text-[12px] text-ink-secondary">
-        {hasFiniteCost(usage.costUsd) ? `Cost ${costCaption(instance?.snapshot.billing)}.` : "This engine doesn't report a price; tokens are counted."}
+        {hasFiniteCost(usage.costUsd) ? `成本按 ${costCaption(instance?.snapshot.billing)} 估算。` : "当前引擎未返回计费单价，仅统计 Token。"}
       </div>
     </div>
   );
@@ -109,19 +109,19 @@ function WorkingFolder({ bot }: { bot: Bot }) {
 
   return (
     <div className="rounded-xl bg-card p-4">
-      <div className="text-[15px] font-medium text-ink">Working folder</div>
-      <div className="mt-0.5 text-[13px] text-ink-secondary">Where this bot runs its shell and file tools.</div>
+      <div className="text-[15px] font-medium text-ink">工作目录</div>
+      <div className="mt-0.5 text-[13px] text-ink-secondary">智能体执行终端与文件操作的基础根路径。</div>
       {canPick ? (
         <div className="mt-3 flex items-center gap-2">
           <div className="min-w-0 flex-1 truncate rounded-lg border border-hairline/40 bg-inset px-3 py-2 font-mono text-[12.5px] text-ink" title={bot.cwd}>
-            {bot.cwd ? shortPath(bot.cwd, home) : <span className="text-ink-secondary">Private bot workspace</span>}
+            {bot.cwd ? shortPath(bot.cwd, home) : <span className="text-ink-secondary">专属私有工作区</span>}
           </div>
           <button onClick={() => void pick()} disabled={saving} className="flex shrink-0 items-center gap-1.5 rounded-lg bg-control px-3 py-2 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-50">
-            <FolderOpen size={14} /> Choose…
+            <FolderOpen size={14} /> 选择…
           </button>
           {bot.cwd && (
             <button onClick={() => void save(null)} disabled={saving} className="shrink-0 rounded-lg px-2 py-2 text-[13px] text-ink-secondary hover:text-ink disabled:opacity-50">
-              Clear
+              重置
             </button>
           )}
         </div>
@@ -136,19 +136,19 @@ function WorkingFolder({ bot }: { bot: Bot }) {
         >
           <input
             className={cn(inputCls, "font-mono text-[12.5px]")}
-            placeholder="Private bot workspace — or an absolute path"
+            placeholder="专属私有工作区 — 或填写绝对路径"
             value={draft ?? bot.cwd ?? ""}
             onChange={(e) => setDraft(e.target.value)}
           />
           <button type="submit" disabled={saving || draft === null} className="shrink-0 rounded-lg bg-control px-3 py-2 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-50">
-            Save
+            保存
           </button>
         </form>
       )}
       {error && <div className="mt-2 text-[12px] text-danger">{error}</div>}
       {pinnedElsewhere && (
         <div className="mt-2 text-[12px] text-ink-secondary">
-          New tasks start here. This task is pinned to {pinned ? <span className="font-mono">{shortPath(pinned, home)}</span> : "the home folder"} — start a new task to use the new folder.
+          新任务将在此目录启动。当前任务已锁定在 {pinned ? <span className="font-mono">{shortPath(pinned, home)}</span> : "默认主目录"} — 开启新任务即可应用新目录。
         </div>
       )}
     </div>
@@ -234,15 +234,15 @@ function MemoryCard({ bot }: { bot: Bot }) {
         }}
       >
         <div>
-          <div className="text-[15px] font-medium text-ink">Memory</div>
+          <div className="text-[15px] font-medium text-ink">持久记忆</div>
           <div className="mt-0.5 text-[13px] text-ink-secondary">
-            Notes this bot keeps between tasks — plain files you can edit.
+            智能体跨任务保存的备忘与记忆文件，可直接查看与编辑。
           </div>
         </div>
         <ChevronDown size={16} className={cn("shrink-0 text-ink-secondary transition-transform", open && "rotate-180")} />
       </button>
 
-      {open && loading && <div className="mt-3 text-[13px] text-ink-secondary">Loading…</div>}
+      {open && loading && <div className="mt-3 text-[13px] text-ink-secondary">正在加载…</div>}
 
       {open && !loading && topic && (
         <div className="mt-3">
@@ -252,7 +252,7 @@ function MemoryCard({ bot }: { bot: Bot }) {
               onClick={() => setTopic(null)}
               className="shrink-0 rounded-md px-2 py-1 text-[13px] text-ink-secondary hover:bg-control hover:text-ink"
             >
-              Back
+              返回
             </button>
           </div>
           <pre className="mt-2 max-h-[240px] overflow-auto whitespace-pre-wrap rounded-lg border border-hairline/40 bg-inset p-3 font-mono text-[12.5px] leading-relaxed text-ink">
@@ -266,8 +266,8 @@ function MemoryCard({ bot }: { bot: Bot }) {
           <textarea
             className={cn(inputCls, "min-h-[160px] resize-y font-mono text-[12.5px] leading-relaxed")}
             value={text}
-            placeholder="Nothing remembered yet. The bot writes durable notes here — or add your own."
-            aria-label="Bot memory"
+            placeholder="暂无持久记忆。智能体在执行任务中会自动沉淀备忘，你也可以在此手动添加。"
+            aria-label="智能体记忆"
             onChange={(e) => {
               setText(e.target.value);
               setDirty(true);
@@ -279,18 +279,18 @@ function MemoryCard({ bot }: { bot: Bot }) {
               disabled={saving || !dirty}
               className="rounded-lg bg-control px-3 py-1.5 text-[13px] text-ink hover:bg-raised-hover disabled:opacity-50"
             >
-              {saving ? "Saving…" : "Save"}
+              {saving ? "正在保存…" : "保存"}
             </button>
             {truncated && (
               <span className="text-[11.5px] text-ink-secondary">
-                Over the budget — only the top of this file loads each turn.
+                内容超出单轮预算 — 每轮对话仅加载开头部分。
               </span>
             )}
           </div>
           {topics.length > 0 && (
             <div className="mt-3">
               <div className="mb-1.5 text-[12px] font-medium uppercase tracking-[0.08em] text-ink-secondary">
-                Topic files
+                主题记忆文件
               </div>
               <div className="overflow-hidden rounded-lg border border-hairline/40">
                 {topics.map((entry) => (
@@ -354,7 +354,7 @@ export function SettingsPanel({ bot }: { bot: Bot }) {
   const canUseVps = engine?.capabilities?.computerMcp === true && engine.driverKind !== "boxAgent";
   const connectedAppsConfigured = state.config?.composio?.configured === true;
   const connectedAppsEnabled = bot.composio !== false;
-  const sectionName = bot.section?.trim() || "General";
+  const sectionName = bot.section?.trim() || "常规";
   const currentChief = state.bots.find(
     (candidate) =>
       candidate.chiefOfStaff &&
@@ -368,17 +368,17 @@ export function SettingsPanel({ bot }: { bot: Bot }) {
       <div className="flex items-center justify-between px-4 py-3">
         <button
           onClick={() => dispatch({ type: "toggleSettings", open: false })}
-          aria-label="Collapse agent profile"
-          title="Collapse agent profile"
+          aria-label="收起智能体资料"
+          title="收起智能体资料"
           className="flex size-10 items-center justify-center rounded-md text-ink-secondary hover:bg-control hover:text-ink"
         >
           <ChevronLeft size={18} />
         </button>
-        <span className="text-[15px] font-semibold text-ink">Agent profile</span>
+        <span className="text-[15px] font-semibold text-ink">智能体资料与设定</span>
         <button
           onClick={() => dispatch({ type: "toggleSettings", open: false })}
-          aria-label="Close agent profile"
-          title="Close agent profile"
+          aria-label="关闭智能体资料"
+          title="关闭智能体资料"
           className="flex size-10 items-center justify-center rounded-md text-ink-secondary hover:bg-control hover:text-ink"
         >
           <X size={18} />
@@ -394,7 +394,7 @@ export function SettingsPanel({ bot }: { bot: Bot }) {
             onPatch={patch}
           />
 
-          <Field label="Name">
+          <Field label="智能体名称">
             <input
               className={inputCls}
               maxLength={BOT_PROFILE_LIMITS.name}
@@ -402,25 +402,24 @@ export function SettingsPanel({ bot }: { bot: Bot }) {
               onChange={(e) => patch({ name: e.target.value })}
             />
           </Field>
-          <Field label="Title">
+          <Field label="职责头衔">
             <input
               className={inputCls}
               maxLength={BOT_PROFILE_LIMITS.title}
-              placeholder="Describe what your agent does"
+              placeholder="简要描述智能体的职责（如：全栈开发专家）"
               value={bot.title}
               onChange={(e) => patch({ title: e.target.value })}
             />
           </Field>
-          <Field label="Description">
+          <Field label="角色设定与指令 (Prompt)">
             <textarea
               className={cn(inputCls, "min-h-[96px] resize-none")}
               maxLength={BOT_PROFILE_LIMITS.description}
-              placeholder="What this agent is for"
+              placeholder="设定此智能体的背景、行为风格及专业指引…"
               value={bot.description}
               onChange={(e) => patch({ description: e.target.value })}
             />
           </Field>
-
           <div className={cn(
             "rounded-xl border p-4",
             bot.chiefOfStaff ? "border-accent/40 bg-accent/10" : "border-hairline/40 bg-card",
@@ -433,16 +432,16 @@ export function SettingsPanel({ bot }: { bot: Bot }) {
                 <Crown size={17} />
               </span>
               <div className="min-w-0 flex-1">
-                <div className="text-[15px] font-medium text-ink">Chief of Staff</div>
-                <div className="text-[11.5px] text-ink-secondary">One for {sectionName}</div>
+                <div className="text-[15px] font-medium text-ink">总协调员 (Chief of Staff)</div>
+                <div className="text-[11.5px] text-ink-secondary">{sectionName} 分组的主协调人</div>
               </div>
               <button
                 role="switch"
                 aria-checked={Boolean(bot.chiefOfStaff)}
-                aria-label="Chief of Staff"
+                aria-label="总协调员"
                 disabled={!bot.chiefOfStaff && !canCoordinate}
                 onClick={() => patch({ chiefOfStaff: !bot.chiefOfStaff })}
-                title={!bot.chiefOfStaff && !canCoordinate ? "This engine cannot contact other bots" : undefined}
+                title={!bot.chiefOfStaff && !canCoordinate ? "当前引擎不支持多智能体通信" : undefined}
                 className={cn(
                   "relative h-[26px] w-[44px] shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40",
                   bot.chiefOfStaff ? "bg-accent" : "bg-control",
@@ -458,35 +457,35 @@ export function SettingsPanel({ bot }: { bot: Bot }) {
             </div>
             <div className="mt-3 text-[13px] leading-relaxed text-ink-secondary">
               {bot.chiefOfStaff && !canCoordinate
-                ? "This bot still holds the role, but its current engine cannot contact teammates. Choose a Claude or ACP engine to restore coordination."
+                ? "此智能体仍保持总协调员身份，但当前选中的模型引擎不支持多智能体通信。请切换为 Claude 或 ACP 引擎以恢复协同。"
                 : bot.chiefOfStaff
-                  ? `This is the primary contact for ${sectionName}. It can create and coordinate specialists in this section, then combine their work into one answer.`
+                  ? `这是 ${sectionName} 分组的主要入口智能体。它可以创建并协调该分组下的专业智能体，并将结果汇总回复给你。`
                 : !canCoordinate
-                  ? "Choose a Claude or ACP engine to let this bot coordinate teammates."
+                  ? "请选择 Claude 或 ACP 引擎以允许此智能体协调团队成员。"
                   : currentChief
-                    ? `Make this bot the ${sectionName} Chief and hand the role over from ${currentChief.name}.`
-                    : `Make this bot the primary contact for the ${sectionName} section.`}
+                    ? `将此智能体设为 ${sectionName} 的总协调员，并从 ${currentChief.name} 手中移交权限。`
+                    : `将此智能体设为 ${sectionName} 分组的主要入口联系人。`}
             </div>
           </div>
 
           <div className="flex items-center justify-between gap-4 rounded-xl bg-card p-4">
             <div>
               <div className="text-[15px] font-medium text-ink">
-                Ask me before contacting other bots
+                与其他智能体通信前询问我
               </div>
               <div className="mt-0.5 text-[13px] text-ink-secondary">
                 {bot.approvePeerComms
-                  ? "This bot will stop and ask before it reaches out to another bot."
-                  : "Let this bot talk to teammates on its own, without a confirmation step."}
+                  ? "此智能体在向其他智能体发送任务或请求协作前会弹窗确认。"
+                  : "允许此智能体自主与团队成员协作沟通，无需每次弹窗确认。"}
               </div>
             </div>
             <button
               role="switch"
               aria-checked={Boolean(bot.approvePeerComms)}
-              aria-label="Ask me before contacting other bots"
+              aria-label="与其他智能体通信前询问我"
               disabled={!bot.approvePeerComms && !canCoordinate}
               onClick={() => patch({ approvePeerComms: !bot.approvePeerComms })}
-              title={!bot.approvePeerComms && !canCoordinate ? "This engine cannot contact other bots" : undefined}
+              title={!bot.approvePeerComms && !canCoordinate ? "当前引擎不支持多智能体通信" : undefined}
               className={cn(
                 "relative h-[26px] w-[44px] shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40",
                 bot.approvePeerComms ? "bg-accent" : "bg-control",
@@ -503,30 +502,30 @@ export function SettingsPanel({ bot }: { bot: Bot }) {
 
           <div className="flex items-center justify-between gap-4 rounded-xl bg-card p-4">
             <div>
-              <div className="text-[15px] font-medium text-ink">Connected apps</div>
+              <div className="text-[15px] font-medium text-ink">已连接外部生态应用</div>
               <div className="mt-0.5 text-[13px] text-ink-secondary">
                 {!connectedAppsConfigured
-                  ? "Connect apps in App Settings before giving this bot access."
+                  ? "请先在全局设置中连接应用，再为该智能体分配使用权限。"
                   : !canUseConnectedApps
-                    ? "This bot's current engine cannot use connected apps."
+                    ? "此智能体当前使用的模型引擎不支持调用外部连接应用。"
                     : connectedAppsEnabled
-                      ? "Let this bot use your connected Gmail, Calendar, Slack, and other apps."
-                      : "Keep your connected apps unavailable to this bot."}
+                      ? "允许此智能体调用已连接的 Gmail、Calendar、Slack 等 500+ 工具。"
+                      : "对此智能体隐藏已连接的外部应用。"}
               </div>
             </div>
             <button
               role="switch"
               aria-checked={connectedAppsEnabled}
-              aria-label="Allow this bot to use connected apps"
+              aria-label="允许此智能体使用已连接应用"
               disabled={
                 !connectedAppsEnabled && (!connectedAppsConfigured || !canUseConnectedApps)
               }
               onClick={() => patch({ composio: !connectedAppsEnabled })}
               title={
                 !connectedAppsEnabled && !connectedAppsConfigured
-                  ? "Connect apps in App Settings first"
+                  ? "请先在全局设置中连接应用"
                   : !connectedAppsEnabled && !canUseConnectedApps
-                    ? "This engine cannot use connected apps"
+                    ? "当前引擎不支持外部应用"
                     : undefined
               }
               className={cn(
@@ -549,9 +548,9 @@ export function SettingsPanel({ bot }: { bot: Bot }) {
               contained
               label={
                 <div>
-                  <div className="text-[15px] font-medium text-ink">Model</div>
+                  <div className="text-[15px] font-medium text-ink">驱动大模型</div>
                   <div className="mt-0.5 text-[13px] text-ink-secondary">
-                    Which provider and model this bot runs on
+                    选择此智能体所依托的模型提供商与具体模型
                   </div>
                 </div>
               }
@@ -560,14 +559,9 @@ export function SettingsPanel({ bot }: { bot: Bot }) {
 
           {!!engine?.capabilities?.effortLevels?.length && (
             <div className="rounded-xl bg-card p-4">
-              <div className="text-[15px] font-medium text-ink">Effort</div>
-              {/* Says what the app does, not what the engine ends up at:
-                  Codex applies a level to the whole thread and has no way to
-                  take one back, so "currently: engine default" was a promise
-                  we could not keep for a thread that had already been sent
-                  one. Sending nothing is true on every engine. */}
+              <div className="text-[15px] font-medium text-ink">思考深度 (Effort)</div>
               <div className="mt-0.5 text-[13px] text-ink-secondary">
-                How hard this bot thinks{bot.modelSelection.effort ? "" : " (Default: no level is sent)"}
+                智能体推理思考的深度层级{bot.modelSelection.effort ? "" : " (默认: 引擎默认设定)"}
               </div>
               <div className="mt-3 flex overflow-hidden rounded-lg border border-hairline/40">
                 {([undefined, ...engine.capabilities.effortLevels] as const).map((level, i) => (
@@ -583,8 +577,7 @@ export function SettingsPanel({ bot }: { bot: Bot }) {
                         : "text-ink-secondary hover:bg-control/60 hover:text-ink",
                     )}
                   >
-                    {/* the others capitalize cleanly; "xhigh" would read "Xhigh" */}
-                    {level === "xhigh" ? "X-High" : (level ?? "Default")}
+                    {level === "xhigh" ? "极高 (X-High)" : level === "high" ? "高 (High)" : level === "medium" ? "中 (Medium)" : level === "low" ? "低 (Low)" : (level ?? "默认")}
                   </button>
                 ))}
               </div>
@@ -592,16 +585,16 @@ export function SettingsPanel({ bot }: { bot: Bot }) {
           )}
 
           <div className="rounded-xl bg-card p-4">
-            <div className="text-[15px] font-medium text-ink">Computer</div>
+            <div className="text-[15px] font-medium text-ink">电脑沙箱环境</div>
             <div className="mt-0.5 text-[13px] text-ink-secondary">
-              Where this bot's computer runs{bot.computer ? "" : " (currently: auto)"}
+              选择此智能体执行命令与操作桌面的宿主环境{bot.computer ? "" : " (当前：自动选择)"}
             </div>
             <div className="mt-3 flex overflow-hidden rounded-lg border border-hairline/40">
               {([
-                ["cloud", "Cloud"],
-                ["vm", "Local VM"],
-                ["local", "This computer"],
-                ["off", "Off"],
+                ["cloud", "云端沙箱"],
+                ["vm", "本地虚拟机"],
+                ["local", "本机电脑"],
+                ["off", "关闭沙箱"],
               ] as const).map(([mode, label], i) => (
                 <button
                   key={mode}
@@ -635,15 +628,15 @@ export function SettingsPanel({ bot }: { bot: Bot }) {
                 {!bot.computer && bot.cloudBackend === "vps" && (
                   <div className="mt-3 flex items-center justify-between gap-4 rounded-lg bg-inset px-3 py-2.5">
                     <div className="min-w-0">
-                      <div className="text-[13px] text-ink">Start VPS automatically</div>
+                      <div className="text-[13px] text-ink">需要时自动启动 VPS</div>
                       <div className="mt-0.5 text-[11.5px] text-ink-secondary">
-                        Allow Auto to create or wake this bot's managed container when needed.
+                        允许系统在此智能体执行任务时自动唤醒或创建托管的 VPS 容器。
                       </div>
                     </div>
                     <button
                       role="switch"
                       aria-checked={Boolean(bot.autoStartVps)}
-                      aria-label="Start VPS automatically"
+                      aria-label="自动启动 VPS"
                       onClick={() => patch({ autoStartVps: !bot.autoStartVps })}
                       className={cn(
                         "relative h-6 w-11 shrink-0 rounded-full transition-colors",
@@ -671,21 +664,21 @@ export function SettingsPanel({ bot }: { bot: Bot }) {
 
           <div className="flex items-center justify-between gap-4 rounded-xl bg-card p-4">
             <div>
-              <div className="text-[15px] font-medium text-ink">Auto mode</div>
+              <div className="text-[15px] font-medium text-ink">自动代为审批模式</div>
               <div className="mt-0.5 text-[13px] text-ink-secondary">
                 {bot.computer === "local"
                   ? bot.autoApprove
-                    ? "Keeps going on this computer — you'll still be asked about anything destructive, and about questions it asks you."
-                    : "Approve each action on this computer yourself. Turn on to let this bot keep working without stopping to ask."
+                    ? "在本机持续自动执行 — 遇到任何破坏性或敏感操作仍会弹窗询问你。"
+                    : "逐项手动审批此智能体在本机上的操作。开启后常规操作无需反复询问。"
                   : bot.autoApprove
-                  ? "Keeps going on its own — you'll still be asked about anything destructive, and about questions it asks you."
-                  : "Approve each action yourself. Turn on to let this bot keep working without stopping to ask."}
+                  ? "自主持续执行 — 遇到任何破坏性或敏感操作仍会弹窗询问你。"
+                  : "逐项手动审批此智能体的每次操作。开启后常规操作无需反复询问。"}
               </div>
             </div>
             <button
               role="switch"
               aria-checked={Boolean(bot.autoApprove)}
-              aria-label="Auto mode"
+              aria-label="自动代为审批模式"
               onClick={() => {
                 if (!bot.autoApprove && bot.computer === "local") setLocalAutoWarning("auto");
                 else patch({ autoApprove: !bot.autoApprove });
@@ -709,16 +702,16 @@ export function SettingsPanel({ bot }: { bot: Bot }) {
           <div className="flex items-center justify-between gap-4 rounded-xl bg-card p-4">
             <div>
               <div className="text-[15px] font-medium text-ink">
-                Notifications
+                系统通知
               </div>
               <div className="mt-0.5 text-[13px] text-ink-secondary">
-                Get notified when this agent finishes or needs input
+                当此智能体执行完成或需要输入授权时接收桌面通知
               </div>
             </div>
             <button
               role="switch"
               aria-checked={bot.notifications}
-              aria-label="Agent notifications"
+              aria-label="智能体系统通知"
               onClick={() => {
                 const enabled = !bot.notifications;
                 if (enabled) void requestNotificationPermission();

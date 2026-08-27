@@ -177,8 +177,8 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       label: instance.displayName,
       readyNote:
         instance.access === "custom"
-          ? "Installed — ready for a local model."
-          : "Installed — ready to power bots.",
+          ? "已安装 — 可直接加载本地模型。"
+          : "已安装 — 可直接为智能体提供支持。",
     }));
   const readyEngines = engines.filter((e) => engineReady(e.instance));
   const setupEngines = engines.filter((e) => !engineReady(e.instance));
@@ -195,17 +195,16 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
         {step === 0 && (
           <div className="flex flex-col items-center">
             <MausAvatar color="green" state="happy" size={72} />
-            <h1 className="mt-4 text-[20px] font-semibold text-ink">Welcome to OpenMausBot</h1>
+            <h1 className="mt-4 text-[20px] font-semibold text-ink">欢迎使用 OpenMausBot</h1>
             <p className="mt-1.5 text-center text-[14px] leading-relaxed text-ink-secondary">
-              Bots that do real work on their own computer. Tell us who you are
-              and we&rsquo;ll let you know when big things ship.
+              在独立沙箱环境中替你执行真正任务的 AI 智能体。填写基本称呼即可快速开启。
             </p>
             <input
               autoFocus
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
+              placeholder="你的名字 / 昵称"
               className="mt-5 w-full rounded-lg border border-hairline/40 bg-inset px-3 py-2.5 text-[15px] text-ink placeholder:text-ink-secondary focus:border-hairline focus:outline-none"
             />
             <input
@@ -213,7 +212,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && valid && saveProfile()}
-              placeholder="you@example.com"
+              placeholder="邮箱地址（可选，如 you@example.com）"
               className="mt-3 w-full rounded-lg border border-hairline/40 bg-inset px-3 py-2.5 text-[15px] text-ink placeholder:text-ink-secondary focus:border-hairline focus:outline-none"
             />
             <button
@@ -221,7 +220,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
               disabled={!valid}
               className="mt-3 w-full rounded-lg bg-accent py-2.5 text-[15px] font-medium text-white disabled:opacity-40"
             >
-              Continue
+              继续
             </button>
             <button
               onClick={() => {
@@ -230,27 +229,27 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
               }}
               className="mt-3 text-[12px] text-ink-secondary hover:text-ink"
             >
-              Maybe later
+              稍后再说
             </button>
           </div>
         )}
 
         {step === 1 && (
           <div className="flex min-h-0 flex-col">
-            <h1 className="text-[18px] font-semibold text-ink">Your engines</h1>
+            <h1 className="text-[18px] font-semibold text-ink">本地 AI 引擎检测</h1>
             <p className="mt-1 text-[13.5px] text-ink-secondary">
-              Bots run on AI tools installed on this computer — here&rsquo;s what we found.
+              智能体依托本机安装的 AI 命令行工具运行 — 以下是检测到的环境状态：
             </p>
             <div className="mt-4 flex min-h-0 flex-col gap-2.5 overflow-y-auto pr-1 [scrollbar-width:thin]">
               {!instances ? (
                 <div className="flex items-center gap-2 py-6 text-ink-secondary">
-                  <Loader2 size={16} className="animate-spin" /> Checking…
+                  <Loader2 size={16} className="animate-spin" /> 检测中…
                 </div>
               ) : (
                 <>
                   {readyEngines.length > 0 && (
                     <>
-                      <div className="text-[11.5px] font-medium uppercase tracking-wide text-ink-secondary">Ready</div>
+                      <div className="text-[11.5px] font-medium uppercase tracking-wide text-ink-secondary">已就绪</div>
                       <div className="grid grid-cols-2 gap-2.5">
                         {readyEngines.map((e) => (
                           <ReadyTile key={e.label} {...e} />
@@ -261,7 +260,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
                   {setupEngines.length > 0 && (
                     <>
                       <div className={`text-[11.5px] font-medium uppercase tracking-wide text-ink-secondary ${readyEngines.length ? "mt-2" : ""}`}>
-                        Needs setup
+                        待配置
                       </div>
                       {setupEngines.map((e) => (
                         <SetupRow key={e.label} {...e} />
@@ -275,25 +274,25 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
               onClick={() => setStep(capabilities.dictation.available ? 2 : 3)}
               className="mt-5 w-full shrink-0 rounded-lg bg-accent py-2.5 text-[15px] font-medium text-white"
             >
-              Continue
+              继续
             </button>
           </div>
         )}
 
         {step === 2 && (
           <div className="flex flex-col">
-            <h1 className="text-[18px] font-semibold text-ink">Permissions</h1>
+            <h1 className="text-[18px] font-semibold text-ink">系统权限授权</h1>
             <p className="mt-1 text-[13.5px] text-ink-secondary">
-              Optional, and only ever used when you ask for the feature.
+              完全可选，仅在你明确触发相应功能时才会调用。
             </p>
             <div className="mt-4 flex flex-col gap-2.5">
               <div className="flex items-center justify-between gap-3 rounded-xl bg-card p-3.5">
                 <div className="flex items-start gap-3">
                   <Mic size={18} className="mt-0.5 shrink-0 text-ink-secondary" />
                   <div>
-                    <div className="text-[14px] font-medium text-ink">Microphone & speech</div>
+                    <div className="text-[14px] font-medium text-ink">麦克风与语音输入</div>
                     <div className="mt-0.5 text-[12.5px] text-ink-secondary">
-                      Voice dictation into the composer, transcribed on-device.
+                      在对话输入框使用语音录音，完全在本地完成语音转文本。
                     </div>
                   </div>
                 </div>
@@ -304,7 +303,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
                     onClick={() => window.ogb?.permOpenSettings?.("mic")}
                     className="shrink-0 rounded-lg bg-raised px-3 py-1.5 text-[13px] text-ink hover:bg-raised-hover"
                   >
-                    Open Settings
+                    打开系统设置
                   </button>
                 ) : (
                   <button
@@ -313,21 +312,16 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
                     }
                     className="shrink-0 rounded-lg bg-raised px-3 py-1.5 text-[13px] text-ink hover:bg-raised-hover"
                   >
-                    Enable
+                    开启权限
                   </button>
                 )}
               </div>
-              {/* Screen Recording deliberately has no row here: macOS 15+
-                  makes a pre-grant unreliable (per-process status caching,
-                  helper misattribution, periodic re-prompts) — the OS flow
-                  triggers on the first real capture in the Computer panel,
-                  which is the moment the user has context for the dialog. */}
             </div>
             <button onClick={() => setStep(3)} className="mt-5 w-full rounded-lg bg-accent py-2.5 text-[15px] font-medium text-white">
-              Continue
+              继续
             </button>
             <button onClick={() => setStep(3)} className="mt-3 text-[12px] text-ink-secondary hover:text-ink">
-              Skip for now
+              暂时跳过
             </button>
           </div>
         )}

@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import { applySkin, readSkin } from "./lib/skins";
 import "./styles.css";
+import "./i18n";
 
 // Before the first paint, not inside a component: stamping the skin during
 // render would show one frame of the default palette first.

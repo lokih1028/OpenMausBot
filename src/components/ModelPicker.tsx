@@ -20,9 +20,9 @@ function modelLabel(instance: InstanceInfo | undefined, model: string): string {
 }
 
 function engineStatus(instance: InstanceInfo): string {
-  if (needsCli(instance)) return "Not installed";
-  if (needsSignIn(instance)) return "Sign-in required";
-  return instance.snapshot.version ?? "Ready";
+  if (needsCli(instance)) return "未安装 CLI";
+  if (needsSignIn(instance)) return "需要登录";
+  return instance.snapshot.version ?? "就绪";
 }
 
 function ModelRow({
@@ -48,10 +48,10 @@ function ModelRow({
       <span className="flex min-w-0 items-center gap-2">
         <span className="truncate">{option.label}</span>
         {option.id === defaultId && (
-          <span className="shrink-0 rounded bg-inset px-1.5 py-px text-[10px] text-ink-secondary">Default</span>
+          <span className="shrink-0 rounded bg-inset px-1.5 py-px text-[10px] text-ink-secondary">默认</span>
         )}
         {option.loaded && (
-          <span className="shrink-0 rounded bg-accent/10 px-1.5 py-px text-[10px] text-accent">Loaded</span>
+          <span className="shrink-0 rounded bg-accent/10 px-1.5 py-px text-[10px] text-accent">已加载</span>
         )}
       </span>
       {current && <Check size={14} className="shrink-0 text-accent" />}
@@ -82,8 +82,8 @@ function ModelSearch({
             event.stopPropagation();
             onEscape();
           }}
-          placeholder="Search models"
-          aria-label={local ? "Search local models" : "Search models"}
+          placeholder={local ? "搜索本地模型…" : "搜索模型…"}
+          aria-label={local ? "搜索本地模型" : "搜索模型"}
           className="w-full bg-transparent text-[12.5px] text-ink placeholder:text-ink-secondary focus:outline-none"
         />
       </div>
@@ -220,9 +220,6 @@ export function ModelPicker({
       aria-haspopup="dialog"
       className={cn(
         "flex items-center gap-1.5 rounded-full border border-hairline/40 bg-control/60 py-1 pl-2 pr-2.5 text-[13px] text-ink hover:bg-raised-hover",
-        // in a narrow chat header fold to a rounded square with just the
-        // provider mark; the model name rides the tooltip (a bot with no
-        // resolved engine keeps its label — the mark is what would hide it)
         !contained && active && COMPACT_SQUARE,
       )}
       title={active ? `${active.displayName} · ${modelLabel(active, selection.model)}` : selection.model}
@@ -257,7 +254,7 @@ export function ModelPicker({
         <div
           data-model-picker-content
           role="dialog"
-          aria-label="Choose model"
+          aria-label="选择模型"
           className={cn(
             "flex overflow-hidden rounded-2xl border border-hairline/50 bg-card",
             contained
@@ -294,11 +291,11 @@ export function ModelPicker({
               return (
                 <>
                   {subscription.length > 0 && (
-                    <EngineGroupLabel className="px-0 pb-0.5 pt-0.5 text-center text-[9px]">Cloud</EngineGroupLabel>
+                    <EngineGroupLabel className="px-0 pb-0.5 pt-0.5 text-center text-[9px]">云端</EngineGroupLabel>
                   )}
                   {subscription.map(railButton)}
                   {local.length > 0 && (
-                    <EngineGroupLabel className="px-0 pb-0.5 pt-2 text-center text-[9px]">Local</EngineGroupLabel>
+                    <EngineGroupLabel className="px-0 pb-0.5 pt-2 text-center text-[9px]">本地</EngineGroupLabel>
                   )}
                   {local.map(railButton)}
                 </>
@@ -318,13 +315,13 @@ export function ModelPicker({
                         blocked ? "bg-warning/10 text-warning" : "bg-success/10 text-success",
                       )}
                     >
-                      {pane === "custom" && !blocked ? "Local models" : engineStatus(railInstance)}
+                      {pane === "custom" && !blocked ? "本地模型" : engineStatus(railInstance)}
                     </span>
                   </div>
                   <div className="mt-0.5 text-[11.5px] text-ink-secondary">
                     {pane === "custom"
-                      ? "Run this agent with a model already on your machine."
-                      : "Choose a model for this bot."}
+                      ? "使用本机已部署的大模型运行该智能体。"
+                      : "为该智能体选择运行模型。"}
                   </div>
                 </div>
 
@@ -337,7 +334,7 @@ export function ModelPicker({
                     }}
                     className="mx-2 mb-1 flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-[12px] text-ink-secondary hover:bg-control/60"
                   >
-                    <ChevronLeft size={13} /> Back to {railInstance.displayName} models
+                    <ChevronLeft size={13} /> 返回 {railInstance.displayName} 官方模型
                   </button>
                 )}
 
@@ -346,8 +343,8 @@ export function ModelPicker({
                     <EngineSetup instance={railInstance} intent={pane === "custom" ? "inject" : "cloud"} />
                     <p className="mt-2 text-center text-[11.5px] text-ink-secondary/70">
                       {pane === "main" && official.length > 0
-                        ? `${official.length} ${official.length === 1 ? "model" : "models"} will appear after setup.`
-                        : "Local models will appear as soon as the agent is installed."}
+                        ? `配置完成后将显示 ${official.length} 个可用模型。`
+                        : "安装智能体引擎后将显示本地模型。"}
                     </p>
                   </div>
                 ) : (
@@ -372,12 +369,12 @@ export function ModelPicker({
                       {pane === "main" ? (
                         <>
                           <EngineGroupLabel className="px-2 pb-1 pt-0.5">
-                            {query ? `${filteredOfficial.length} results` : showAll ? `All models · ${official.length}` : "Suggested"}
+                            {query ? `找到 ${filteredOfficial.length} 个结果` : showAll ? `全部模型 · ${official.length}` : "推荐模型"}
                           </EngineGroupLabel>
                           {shownOfficial.map(renderRow)}
                           {shownOfficial.length === 0 && (
                             <div className="px-2 py-5 text-center text-[12.5px] text-ink-secondary">
-                              Nothing matches “{query.trim()}”
+                              未找到匹配 “{query.trim()}” 的模型
                             </div>
                           )}
                           {!query && !showAll && official.length > compactOfficial.length && (
@@ -386,7 +383,7 @@ export function ModelPicker({
                               onClick={() => setShowAll(true)}
                               className="mt-1 flex w-full items-center justify-between rounded-lg border-t border-hairline/40 px-2.5 py-2 text-[12.5px] font-medium text-ink-secondary hover:bg-control/60 hover:text-ink"
                             >
-                              Show all {official.length} models <ChevronDown size={13} />
+                              查看全部 {official.length} 个模型 <ChevronDown size={13} />
                             </button>
                           )}
                           {!query && showAll && official.length > COMPACT_MODEL_COUNT && (
@@ -395,14 +392,14 @@ export function ModelPicker({
                               onClick={() => setShowAll(false)}
                               className="mt-1 w-full rounded-lg px-2.5 py-2 text-[12px] text-ink-secondary hover:bg-control/60 hover:text-ink"
                             >
-                              Show suggested only
+                              仅显示推荐模型
                             </button>
                           )}
                         </>
                       ) : (
                         <>
                           {pinned.length > 0 && (
-                            <EngineGroupLabel className="px-2 pb-1 pt-0.5">Loaded now</EngineGroupLabel>
+                            <EngineGroupLabel className="px-2 pb-1 pt-0.5">已载入</EngineGroupLabel>
                           )}
                           {pinned.map(renderRow)}
                           {pinned.length > 0 && rest.length > 0 && (
@@ -411,15 +408,15 @@ export function ModelPicker({
                           {rest.map(renderRow)}
                           {custom.length === 0 && (
                             <div className="mx-1 rounded-xl border border-dashed border-hairline/50 px-3 py-5 text-center">
-                              <div className="text-[12.5px] font-medium text-ink">No local models found</div>
+                              <div className="text-[12.5px] font-medium text-ink">未检测到本地运行的模型</div>
                               <div className="mt-1 text-[11.5px] leading-relaxed text-ink-secondary">
-                                Start oMLX, Ollama, Unsloth, LM Studio, or EXO, then reopen this picker.
+                                请先启动 Ollama, LM Studio, oMLX 或 EXO，然后重新打开此选择器。
                               </div>
                             </div>
                           )}
                           {custom.length > 0 && filteredCustom.length === 0 && (
                             <div className="px-2 py-5 text-center text-[12.5px] text-ink-secondary">
-                              Nothing matches “{query.trim()}”
+                              未找到匹配 “{query.trim()}” 的模型
                             </div>
                           )}
                         </>
@@ -432,7 +429,7 @@ export function ModelPicker({
                   <button
                     type="button"
                     aria-label={
-                      custom.length > 0 ? `Use a local model (${custom.length} available)` : "Use a local model"
+                      custom.length > 0 ? `使用本地模型（${custom.length} 个可用）` : "使用本地模型"
                     }
                     disabled={!canOpenCustom}
                     onClick={() => {
@@ -441,11 +438,11 @@ export function ModelPicker({
                     }}
                     className="flex w-full shrink-0 items-center justify-between gap-2 border-t border-hairline/40 px-4 py-3 text-left text-[12.5px] font-medium text-ink hover:bg-control/60 disabled:cursor-not-allowed disabled:text-ink-secondary/40 disabled:hover:bg-transparent"
                   >
-                    <span>Use a local model</span>
+                    <span>使用本地模型</span>
                     <span className="flex items-center gap-2">
                       {custom.length > 0 && (
                         <span className="rounded-full bg-inset px-2 py-0.5 text-[10.5px] text-ink-secondary">
-                          {custom.length} available
+                          {custom.length} 个可用
                         </span>
                       )}
                       <ChevronRight size={14} className="text-ink-secondary" />
@@ -454,7 +451,7 @@ export function ModelPicker({
                 )}
               </>
             ) : (
-              <div className="px-4 py-5 text-[13px] text-ink-secondary">No model providers are available.</div>
+              <div className="px-4 py-5 text-[13px] text-ink-secondary">暂无可用模型提供商。</div>
             )}
           </div>
         </div>

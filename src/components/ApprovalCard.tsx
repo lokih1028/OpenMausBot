@@ -15,15 +15,17 @@ interface ToolLabels {
 /** The tool's own name is noise to a human: mcp__ogb__computer_batch is
  * "computer batch", Bash is "run a command". */
 function toolLabel(tool?: string): string {
-  if (!tool) return "an action";
+  if (!tool) return "执行操作";
   const bare = tool.replace(/^mcp__[^_]+__/, "").replace(/_/g, " ");
   const nice: ToolLabels = {
-    Bash: "run a command",
-    Read: "read a file",
-    Write: "write a file",
-    Edit: "edit a file",
-    WebFetch: "fetch a web page",
-    WebSearch: "search the web",
+    Bash: "执行终端命令",
+    shell: "执行终端命令",
+    Read: "读取文件",
+    Write: "写入文件",
+    Edit: "编辑文件",
+    edit: "编辑文件",
+    WebFetch: "获取网页内容",
+    WebSearch: "搜索网页",
   };
   return nice[tool] ?? bare;
 }
@@ -49,7 +51,7 @@ export function ApprovalCard({
     >
       <div className="flex items-baseline justify-between gap-3">
         <div className="text-[15px] font-semibold text-ink">
-          {bot ? `${bot.name} wants to ` : "Wants to "}
+          {bot ? `${bot.name} 申请 ` : "申请 "}
           {toolLabel(card.tool)}
         </div>
         {card.tool && <span className="shrink-0 font-mono text-[11px] text-ink-secondary">{card.tool}</span>}
@@ -71,15 +73,15 @@ export function ApprovalCard({
       <div className="mt-3 flex items-center gap-1.5 text-[13px] text-ink-secondary">
         {settled === "allow" ? (
           <>
-            <Check size={14} className="text-success" /> Allowed
+            <Check size={14} className="text-success" /> 已允许
           </>
         ) : settled ? (
           <>
-            <X size={14} /> Denied
+            <X size={14} /> 已拒绝
           </>
         ) : (
           <>
-            <ShieldCheck size={14} className="text-accent" /> Waiting for your answer below
+            <ShieldCheck size={14} className="text-accent" /> 等待下方授权审批
           </>
         )}
       </div>

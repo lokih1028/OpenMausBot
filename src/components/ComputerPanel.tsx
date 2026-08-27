@@ -701,16 +701,16 @@ export function ComputerPanel({ bot }: { bot: Bot }) {
   };
 
   const emptyState = {
-    checking: "Checking…",
-    starting: "Starting your bot's computer…",
-    unconfigured: "No cloud computer configured",
-    "vps-unconfigured": "No managed VPS computer is configured for this bot",
-    "vps-incompatible": "This VPS computer belongs to an earlier OpenMausBot version",
-    "vps-stopped": "The managed VPS computer is stopped",
-    "local-unavailable": localDisabledReason ?? "Local computer control isn't ready.",
-    "vm-unavailable": "The Local VM isn't available for this bot",
-    off: "This bot's computer is off",
-    error: "Couldn't reach the computer",
+    checking: "正在检查沙箱状态…",
+    starting: "正在启动智能体的电脑沙箱…",
+    unconfigured: "未配置云端电脑",
+    "vps-unconfigured": "该智能体未配置托管的 VPS 电脑",
+    "vps-incompatible": "此 VPS 镜像属于较旧版本 OpenMausBot",
+    "vps-stopped": "托管的 VPS 电脑已停止",
+    "local-unavailable": localDisabledReason ?? "本机电脑控制未就绪。",
+    "vm-unavailable": "本地虚拟机对该智能体不可用",
+    off: "该智能体的电脑沙箱已关闭",
+    error: "无法连接到电脑沙箱",
   } satisfies Record<Exclude<Phase, "ready" | "local" | "vm">, string>;
 
   return (
@@ -721,7 +721,7 @@ export function ComputerPanel({ bot }: { bot: Bot }) {
         <button
           onClick={() => dispatch({ type: "toggleSettings", open: true })}
           className="rounded-md p-1 text-ink-secondary hover:bg-control hover:text-ink"
-          title="Bot settings"
+          title="智能体设置"
         >
           <Settings size={18} />
         </button>
@@ -735,7 +735,7 @@ export function ComputerPanel({ bot }: { bot: Bot }) {
                 panelView === "computer" ? "bg-control text-ink" : "text-ink-secondary hover:text-ink",
               )}
             >
-              <Monitor size={13} /> Computer
+              <Monitor size={13} /> 电脑沙箱
             </button>
             <button
               onClick={() => setPanelView("android")}
@@ -745,11 +745,11 @@ export function ComputerPanel({ bot }: { bot: Bot }) {
                 panelView === "android" ? "bg-control text-ink" : "text-ink-secondary hover:text-ink",
               )}
             >
-              <Smartphone size={13} /> Android
+              <Smartphone size={13} /> 安卓设备
             </button>
           </div>
         ) : (
-          <span className="text-[15px] font-semibold text-ink">Computer</span>
+          <span className="text-[15px] font-semibold text-ink">电脑沙箱</span>
         )}
         <button
           onClick={() => dispatch({ type: "toggleComputer", open: false })}
@@ -767,10 +767,10 @@ export function ComputerPanel({ bot }: { bot: Bot }) {
       <div className="flex-1 overflow-y-auto px-5 pb-5">
           {/* Screen preview */}
           <div className="mb-1.5 mt-2 flex items-center justify-between text-[13px] text-ink-secondary">
-            <span>{bot.name}'s screen</span>
-            {phase === "local" && <span className="text-[11px]">this computer</span>}
-            {phase === "vm" && <span className="text-[11px]">Local VM</span>}
-            {cloudBackend === "vps" && (phase === "ready" || phase === "starting") && <span className="text-[11px]">self-hosted VPS</span>}
+            <span>{bot.name} 的屏幕</span>
+            {phase === "local" && <span className="text-[11px]">本机电脑</span>}
+            {phase === "vm" && <span className="text-[11px]">本地虚拟机</span>}
+            {cloudBackend === "vps" && (phase === "ready" || phase === "starting") && <span className="text-[11px]">自建 VPS</span>}
         </div>
         <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-xl bg-card">
           {frameSrc && previewOpensDesktop ? (
@@ -779,25 +779,25 @@ export function ComputerPanel({ bot }: { bot: Bot }) {
               onClick={() => void openDesktop()}
               disabled={controlPending || pending === "join"}
               className="group relative flex h-full w-full cursor-pointer items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-wait"
-              aria-label={`Open ${bot.name}'s live desktop`}
-              title="Open live desktop"
+              aria-label={`打开 ${bot.name} 的实时桌面`}
+              title="打开实时桌面"
             >
               <img
                 src={frameSrc}
-                alt={`${bot.name}'s screen`}
+                alt={`${bot.name} 的屏幕`}
                 className="h-full w-full object-contain transition group-hover:brightness-75 group-focus-visible:brightness-75"
               />
               <span className="pointer-events-none absolute right-2 top-2 flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[11px] font-medium text-white opacity-80 shadow-sm transition group-hover:opacity-100 group-focus-visible:opacity-100">
                 {pending === "join" ? <Loader2 size={12} className="animate-spin" /> : <Maximize2 size={12} />}
-                Open
+                全屏打开
               </span>
             </button>
           ) : frameSrc ? (
             <img
               src={frameSrc}
-              alt={`${bot.name}'s screen`}
+              alt={`${bot.name} 的屏幕`}
               className="h-full w-full object-contain"
-              title={phase === "vm" ? "Watch-only preview" : undefined}
+              title={phase === "vm" ? "仅供观察的实时预览" : undefined}
             />
           ) : (
             <div className="flex flex-col items-center gap-2 px-6 text-center text-ink-secondary">

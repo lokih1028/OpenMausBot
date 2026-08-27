@@ -39,28 +39,28 @@ const CREDENTIALS: Record<
   }
 > = {
   composio: {
-    label: "Composio project key",
+    label: "Composio 项目密钥 (Project Key)",
     placeholder: "ak_…",
-    description: "Connect Gmail, GitHub, Slack, Notion, and other apps through your own Composio project.",
+    description: "通过你自建的 Composio 项目连接 Gmail、GitHub、Slack、Notion 等 500+ 外部应用。",
     href: "https://dashboard.composio.dev",
-    linkLabel: "Create or copy a project key",
+    linkLabel: "获取或复制项目密钥",
     optional: true,
   },
   box: {
-    label: "Box API key",
-    placeholder: "Paste your Box API key",
-    description: "Give bots an isolated remote Linux computer with a desktop and terminal.",
+    label: "Box 云端沙箱 API Key",
+    placeholder: "粘贴你的 Box API Key",
+    description: "为智能体提供带独立桌面与终端的隔离远程 Linux 电脑环境。",
     href: "https://docs.ascii.dev/box/api-keys",
-    linkLabel: "Open Box API key guide",
+    linkLabel: "查看 Box API Key 获取指南",
     optional: true,
-    warning: "Box is a paid service after its trial. Usage may incur charges.",
+    warning: "Box 在试用期后为付费服务，使用可能产生相关费用。",
   },
   opencodeGo: {
-    label: "OpenCode API key",
-    placeholder: "Paste an OpenCode API key",
-    description: "Optional. Existing OpenCode Zen, Go, and other provider connections are detected automatically.",
+    label: "OpenCode API Key",
+    placeholder: "粘贴 OpenCode API Key",
+    description: "可选。系统将自动检测现有的 OpenCode Zen、Go 等提供商连接。",
     href: "https://opencode.ai/docs/providers/",
-    linkLabel: "Open the OpenCode provider guide",
+    linkLabel: "打开 OpenCode 提供商指南",
     optional: true,
   },
 };
@@ -97,7 +97,7 @@ function CredentialHelp({ section }: { section: ConfigSection }) {
       <button
         ref={buttonRef}
         type="button"
-        aria-label={`About ${credential.label}`}
+        aria-label={`关于 ${credential.label}`}
         aria-expanded={open}
         aria-controls={popoverId}
         onClick={() => setOpen((current) => !current)}
@@ -109,7 +109,7 @@ function CredentialHelp({ section }: { section: ConfigSection }) {
         <div
           id={popoverId}
           role="group"
-          aria-label={`${credential.label} help`}
+          aria-label={`${credential.label} 帮助说明`}
           className="animate-pop-in absolute right-0 z-30 mt-1.5 w-[270px] rounded-xl border border-hairline bg-panel p-3 text-left shadow-2xl"
         >
           <div className="text-[12px] leading-[1.45] text-ink-secondary">{credential.description}</div>
@@ -179,10 +179,10 @@ export function ApiKeyRow({
         <span>{credential.label}</span>
         {credential.optional && (
           <span className="rounded bg-control px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-ink-secondary">
-            Optional
+            可选
           </span>
         )}
-        {configured && <span className="text-[11px] text-success">Connected</span>}
+        {configured && <span className="text-[11px] text-success">已连接</span>}
         <CredentialHelp section={section} />
       </div>
       <div className="flex gap-2">
@@ -191,7 +191,7 @@ export function ApiKeyRow({
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && save()}
-          placeholder={configured ? "••••••••  (paste to replace)" : credential.placeholder}
+          placeholder={configured ? "••••••••  (粘贴以替换原有密钥)" : credential.placeholder}
           aria-label={credential.label}
           autoComplete="off"
           className="w-full rounded-lg border border-hairline/40 bg-inset px-3 py-2 text-[13px] text-ink placeholder:text-ink-secondary focus:border-hairline focus:outline-none"
@@ -206,9 +206,9 @@ export function ApiKeyRow({
               : "bg-control text-ink hover:bg-raised-hover",
             "disabled:cursor-not-allowed disabled:opacity-50",
           )}
-          title={clearing ? "Remove the saved key" : "Save"}
+          title={clearing ? "移除已保存的密钥" : "保存"}
         >
-          {saving ? <Loader2 size={13} className="animate-spin" /> : clearing ? "Clear" : <><Check size={13} />Save</>}
+          {saving ? <Loader2 size={13} className="animate-spin" /> : clearing ? "清除" : <><Check size={13} />保存</>}
         </button>
       </div>
       {error && <div className="mt-1 text-[12px] text-danger">{error}</div>}
@@ -248,24 +248,24 @@ export function VpsConnection() {
     <div>
       <div className="mb-1.5 flex items-center gap-2 text-[13px] text-ink-secondary">
         <span className={cn("size-1.5 rounded-full", configured ? "bg-success" : "bg-raised-hover")} />
-        <span>Self-hosted VPS</span>
+        <span>自建 VPS 连接</span>
         <span className="rounded bg-control px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-ink-secondary">
-          Optional
+          可选
         </span>
-        {configured && <span className="text-[11px] text-success">Connected</span>}
+        {configured && <span className="text-[11px] text-success">已连接</span>}
       </div>
       <div className="mb-1.5 text-[12px] leading-relaxed text-ink-secondary">
-        SSH config alias for the Linux VPS. OpenMausBot uses your normal SSH config and agent; it does not store keys or passwords.{" "}
-        See the{" "}
+        Linux VPS 的 SSH 配置别名。OpenMausBot 使用系统原生的 SSH 配置和 Agent，不会在本地存储密钥或密码。{" "}
+        可参考{" "}
         <a
           href="https://github.com/milind-soni/OpenMausBot/blob/main/docs/byo-vps.md"
           target="_blank"
           rel="noopener noreferrer"
           className="text-accent hover:underline"
         >
-          setup guide
+          配置指南
         </a>{" "}
-        for the required SSH alias shape.
+        获取正确的 SSH 别名设置方法。
       </div>
       <div className="flex gap-2">
         <input
@@ -274,7 +274,7 @@ export function VpsConnection() {
           onChange={(e) => setAlias(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && save()}
           placeholder="my-vps"
-          aria-label="Self-hosted VPS SSH config alias"
+          aria-label="自建 VPS SSH 配置别名"
           autoComplete="off"
           className="w-full rounded-lg border border-hairline/40 bg-inset px-3 py-2 text-[13px] text-ink placeholder:text-ink-secondary focus:border-hairline focus:outline-none"
         />
@@ -286,9 +286,9 @@ export function VpsConnection() {
             !alias.trim() && configured ? "bg-control text-danger hover:bg-raised-hover" : "bg-control text-ink hover:bg-raised-hover",
             "disabled:cursor-not-allowed disabled:opacity-50",
           )}
-          title={!alias.trim() && configured ? "Remove the saved alias" : "Save"}
+          title={!alias.trim() && configured ? "清除已保存的别名" : "保存"}
         >
-          {saving ? <Loader2 size={13} className="animate-spin" /> : !alias.trim() && configured ? "Clear" : <><Check size={13} />Save</>}
+          {saving ? <Loader2 size={13} className="animate-spin" /> : !alias.trim() && configured ? "清除" : <><Check size={13} />保存</>}
         </button>
       </div>
       {error && <div className="mt-1 text-[12px] text-danger">{error}</div>}

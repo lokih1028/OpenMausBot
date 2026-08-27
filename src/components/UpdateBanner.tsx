@@ -18,11 +18,11 @@ const primaryAction =
 // so name the two cases that actually happen and clip anything else to its
 // first line.
 function friendlyError(message?: string): string {
-  if (!message) return "Something went wrong.";
+  if (!message) return "更新检查出现异常。";
   if (/cannot find .*\.yml|404/i.test(message))
-    return "No update has been published for this platform yet.";
+    return "当前系统平台暂无已发布的更新包。";
   if (/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|net::/i.test(message))
-    return "Couldn't reach the update server.";
+    return "无法连接到更新服务器。";
   return message.split("\n")[0].slice(0, 140);
 }
 
@@ -49,26 +49,26 @@ export function UpdateBanner() {
 
   const title =
     s.status === "available"
-      ? `OpenMausBot ${s.version} is available`
+      ? `发现 OpenMausBot 新版本 ${s.version}`
       : s.status === "downloading"
-        ? `Downloading ${s.version ?? "update"}…`
+        ? `正在下载 ${s.version ?? "更新包"}…`
         : s.status === "downloaded"
-          ? `${s.version} is ready`
+          ? `版本 ${s.version} 已就绪`
           : installing
-            ? "Restarting to update…"
-            : "Update check failed";
+            ? "正在重启以应用更新…"
+            : "检查更新失败";
   const subtitle =
     s.status === "available"
-      ? "A newer version is ready to download."
+      ? "新版本已就绪，点击即可下载。"
       : s.status === "downloading"
         ? // no percent yet means the transfer hasn't reported in — don't imply 0
           s.percent == null
-          ? "Starting download…"
-          : `${Math.round(s.percent)}%`
+          ? "正在准备下载…"
+          : `正在下载… ${Math.round(s.percent)}%`
         : s.status === "downloaded"
-          ? "Restart to finish updating."
+          ? "重启应用即可完成版本更新。"
           : installing
-            ? "OpenMausBot will reopen in a moment."
+            ? "OpenMausBot 将在片刻后自动重新打开。"
             : friendlyError(s.message);
 
   return (
@@ -87,7 +87,7 @@ export function UpdateBanner() {
           <button
             onClick={() => setDismissed(key)}
             className="shrink-0 rounded-md p-1 text-ink-secondary hover:bg-control hover:text-ink"
-            title="Dismiss"
+            title="关闭通知"
           >
             <X size={14} />
           </button>
@@ -114,7 +114,7 @@ export function UpdateBanner() {
             disabled
             className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-control py-1.5 text-[13px] font-medium text-ink-secondary"
           >
-            <Loader2 size={13} className="animate-spin" /> Restarting…
+            <Loader2 size={13} className="animate-spin" /> 正在重启…
           </button>
         </div>
       )}
@@ -132,11 +132,11 @@ export function UpdateBanner() {
             >
               {pending === "download" ? (
                 <>
-                  <Loader2 size={13} className="animate-spin" /> Starting…
+                  <Loader2 size={13} className="animate-spin" /> 正在准备…
                 </>
               ) : (
                 <>
-                  <ArrowDownToLine size={13} /> Download
+                  <ArrowDownToLine size={13} /> 立即下载
                 </>
               )}
             </button>
@@ -152,11 +152,11 @@ export function UpdateBanner() {
             >
               {pending === "install" ? (
                 <>
-                  <Loader2 size={13} className="animate-spin" /> Restarting…
+                  <Loader2 size={13} className="animate-spin" /> 正在重启…
                 </>
               ) : (
                 <>
-                  <RefreshCw size={13} /> Restart to update
+                  <RefreshCw size={13} /> 重启以更新
                 </>
               )}
             </button>
@@ -172,10 +172,10 @@ export function UpdateBanner() {
             >
               {pending === "check" ? (
                 <>
-                  <Loader2 size={13} className="animate-spin" /> Checking…
+                  <Loader2 size={13} className="animate-spin" /> 正在检测…
                 </>
               ) : (
-                "Try again"
+                "重试"
               )}
             </button>
           )}
@@ -184,7 +184,7 @@ export function UpdateBanner() {
             disabled={pending !== null}
             className="rounded-lg px-3 py-1.5 text-[13px] text-ink-secondary hover:bg-control hover:text-ink disabled:opacity-50 disabled:hover:bg-transparent"
           >
-            Later
+            稍后再说
           </button>
         </div>
       )}

@@ -19,7 +19,7 @@ import {
   type PasteAttachment,
 } from "@/lib/composer-attachments";
 import { normalizeState } from "@/lib/mascot";
-import { groupComposerHint, roomRespondersForComposer } from "@/lib/group-routing";
+import { roomRespondersForComposer } from "@/lib/group-routing";
 import { PendingApprovalActions, PendingApprovalPanel, pendingApprovals } from "./PendingApproval";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
 import { ReplyQuote } from "./ReplyQuote";
@@ -61,7 +61,7 @@ function PermissionModeSelector({ bot, onSetAuto }: { bot: Bot; onSetAuto: (auto
 
   const mode = bot.autoApprove ? "auto" : "ask";
   const Icon = mode === "auto" ? ShieldCheck : Hand;
-  const label = mode === "auto" ? "Approve for me" : "Ask for approval";
+  const label = mode === "auto" ? "自动代为审批" : "逐项请求审批";
 
   return (
     <div className="relative flex items-center" ref={wrapperRef}>
@@ -83,7 +83,7 @@ function PermissionModeSelector({ bot, onSetAuto }: { bot: Bot; onSetAuto: (auto
           className="absolute bottom-full left-0 z-30 mb-2 w-80 overflow-hidden rounded-xl border border-hairline/40 bg-raised shadow-lg"
         >
           <div className="border-b border-hairline/20 px-4 py-3 text-[13px] font-medium text-ink-secondary">
-            How should {bot.name} actions be approved?
+            如何审批 {bot.name} 的执行操作？
           </div>
           <div className="flex flex-col py-1">
             <button
@@ -99,10 +99,10 @@ function PermissionModeSelector({ bot, onSetAuto }: { bot: Bot; onSetAuto: (auto
               <Hand size={16} className="mt-0.5 shrink-0 opacity-70" />
               <div className="flex w-full flex-col gap-0.5">
                 <div className="flex items-center justify-between text-[14px] text-ink">
-                  Ask for approval
+                  逐项请求审批
                   {mode === "ask" && <Check size={14} />}
                 </div>
-                <div className="text-[13px] text-ink-secondary">Ask before actions that need your permission</div>
+                <div className="text-[13px] text-ink-secondary">在执行需要授权的操作前逐一询问</div>
               </div>
             </button>
             <button
@@ -118,11 +118,11 @@ function PermissionModeSelector({ bot, onSetAuto }: { bot: Bot; onSetAuto: (auto
               <ShieldCheck size={16} className="mt-0.5 shrink-0 opacity-70" />
               <div className="flex w-full flex-col gap-0.5">
                 <div className="flex items-center justify-between text-[14px] text-ink">
-                  Approve for me
+                  自动代为审批
                   {mode === "auto" && <Check size={14} />}
                 </div>
                 <div className="text-[13px] text-ink-secondary">
-                  Keep going automatically; destructive and sensitive actions still ask
+                  自动执行常规命令；敏感或破坏性操作仍会弹窗确认
                 </div>
               </div>
             </button>
@@ -411,12 +411,12 @@ export function Composer({
           <div className="mb-2 flex items-center gap-2 rounded-lg border border-hairline/40 bg-panel px-3 py-2 text-[12.5px] text-ink-secondary">
             <Clock size={13} className="shrink-0" />
             <span className="min-w-0 flex-1 truncate">
-              Queued — sends when {busyName} finishes: “{pendingChip}”
+              已加入队列 — 将在 {busyName} 完成后发送：“{pendingChip}”
             </span>
             {group && (
               <button
                 onClick={() => setQueued(null)}
-                aria-label="Discard queued message"
+                aria-label="放弃排队消息"
                 className="rounded p-0.5 hover:bg-raised hover:text-ink"
               >
                 <X size={13} />
@@ -427,7 +427,7 @@ export function Composer({
         {pickerOpen && (
           <div
             role="listbox"
-            aria-label="Tag a bot"
+            aria-label="提及智能体"
             className="absolute bottom-full left-2 z-20 mb-2 w-72 overflow-hidden rounded-xl border border-hairline/40 bg-raised shadow-lg"
           >
             {candidates.map((peer, i) => (
@@ -454,7 +454,7 @@ export function Composer({
                   </span>
                 )}
                 <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">{peer.name}</span>
-                <span className="shrink-0 text-xs text-ink-secondary">{peer.bot ? "Agent" : "Channel"}</span>
+                <span className="shrink-0 text-xs text-ink-secondary">{peer.bot ? "智能体" : "频道"}</span>
               </button>
             ))}
           </div>
@@ -510,8 +510,8 @@ export function Composer({
               <button
                 type="button"
                 onClick={() => fileInput.current?.click()}
-                aria-label="Attach a file"
-                title="Attach a file"
+                aria-label="添加附件"
+                title="添加附件"
                 className="flex size-8 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-control hover:text-ink"
               >
                 <Paperclip size={17} />
@@ -543,7 +543,7 @@ export function Composer({
                   } catch (err) {
                     dispatch({
                       type: "error",
-                      message: err instanceof Error ? err.message : "image upload failed",
+                      message: err instanceof Error ? err.message : "图片上传失败",
                     });
                   }
                 }
@@ -601,20 +601,20 @@ export function Composer({
           disabled={Boolean(approval) || locked}
           placeholder={
             locked
-              ? "Finish room setup to start chatting"
+              ? "完成频道设置以开始对话"
               : approval
-              ? "Answer the approval above to continue"
+              ? "请先处理上方的授权审批"
               : recording
-              ? "Listening…"
+              ? "正在聆听语音输入…"
               : busy && canSteer
-                ? `${busyName} is working — Enter sends this into the running turn`
+                ? `${busyName} 正在运行 — 按 Enter 可向当前轮次追加指令`
               : busy
                 ? group
-                  ? `${busyName} is working — Enter queues your message`
-                  : `${busyName} is working — sends when this turn finishes`
+                  ? `${busyName} 正在运行 — 按 Enter 将消息加入排队`
+                  : `${busyName} 正在运行 — 将在本轮完成后发送`
                 : group
-                  ? `Message ${group.name} — ${groupComposerHint(group, members ?? [])}`
-                  : `Message ${bot?.name ?? ""}`
+                  ? `向 ${group.name} 发送消息…`
+                  : `向 ${bot?.name ?? "智能体"} 发送消息…`
           }
           aria-label={`Message ${group ? group.name : (bot?.name ?? "")}`}
             className="col-span-full row-start-1 max-h-60 min-h-[40px] w-full resize-none self-center bg-transparent px-1 pb-0 pt-2.5 text-[15px] leading-6 text-ink placeholder:text-ink-secondary focus:outline-none"
@@ -626,9 +626,9 @@ export function Composer({
               if (group) dispatch({ type: "interruptGroup", groupId: group.id });
               else if (bot) dispatch({ type: "interrupt", botId: bot.id });
             }}
-            aria-label="Stop this turn"
+            aria-label="停止生成"
             className="flex size-8 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-raised hover:text-ink"
-            title="Stop"
+            title="停止生成"
           >
             <Square size={14} className="fill-current" />
           </button>
@@ -636,14 +636,14 @@ export function Composer({
         {!locked && !busy && !hasContent && capabilities.dictation.available && (
           <button
             onClick={toggleMic}
-            aria-label={recording ? "Stop dictation" : "Start dictation"}
+            aria-label={recording ? "停止语音转录" : "开始语音输入"}
             className={cn(
               "flex size-8 shrink-0 items-center justify-center rounded-full",
               recording
                 ? "animate-pulse bg-danger/20 text-danger"
                 : "text-ink-secondary hover:bg-raised hover:text-ink",
             )}
-            title={recording ? "Stop dictation (Esc)" : "Dictate"}
+            title={recording ? "停止语音 (Esc)" : "语音输入"}
           >
             <Mic size={18} />
           </button>
@@ -651,8 +651,8 @@ export function Composer({
         {hasContent && !locked && (
           <button
             onClick={send}
-            aria-label={busy && canSteer ? "Send into the running turn" : busy ? "Queue message" : "Send message"}
-            title={busy && canSteer ? "Send into the running turn" : busy ? "Sends when the current turn finishes" : "Send"}
+            aria-label={busy && canSteer ? "追加到当前轮次" : busy ? "排队消息" : "发送消息"}
+            title={busy && canSteer ? "追加到当前轮次" : busy ? "将在当前轮次结束后发送" : "发送"}
             className={cn(
               "flex size-8 shrink-0 items-center justify-center rounded-full text-white",
               busy && !canSteer ? "bg-raised text-ink-secondary hover:bg-raised-hover" : "bg-accent hover:brightness-110",

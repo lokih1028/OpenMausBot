@@ -874,9 +874,9 @@ export function usePhoneSetupController(profileEmail = ""): PhoneSetupController
 
 function ValuePoints() {
   const points: Array<{ Icon: typeof Smartphone; title: string; detail: string }> = [
-    { Icon: Smartphone, title: "Your chats", detail: "Read and reply from your phone." },
-    { Icon: Check, title: "Quick approvals", detail: "Keep work moving when you step away." },
-    { Icon: ShieldCheck, title: "Private by default", detail: "Only phones you approve can connect." },
+    { Icon: Smartphone, title: "随时对话", detail: "在手机上随时查看并回复智能体消息。" },
+    { Icon: Check, title: "快捷审批", detail: "离开电脑也能一键审批危险或敏感操作。" },
+    { Icon: ShieldCheck, title: "安全可控", detail: "仅允许经过你扫码授权的手机设备连接。" },
   ];
   return (
     <div className="mt-5 grid w-full gap-2 sm:grid-cols-3">
@@ -913,9 +913,9 @@ export function PhoneSetupFlowView({
         <div className="flex size-14 items-center justify-center rounded-2xl bg-accent/12 text-accent">
           <Smartphone size={26} />
         </div>
-        <h2 className="mt-4 text-[19px] font-semibold text-ink">Use OpenMausBot from your phone</h2>
+        <h2 className="mt-4 text-[19px] font-semibold text-ink">在手机上使用 OpenMausBot</h2>
         <p className="mt-1.5 max-w-[460px] text-[13.5px] leading-relaxed text-ink-secondary">
-          Check chats, answer approvals, and send new work without staying at your computer.
+          无需坐在电脑前，也能随时查看会话进展、处理授权审批并下达新任务。
         </p>
         <ValuePoints />
         <button
@@ -925,9 +925,9 @@ export function PhoneSetupFlowView({
         >
           {variant === "settings"
             ? c.state?.devices.length
-              ? "Pair another phone"
-              : "Pair a phone"
-            : "Set up my phone"}
+              ? "配对其他手机"
+              : "配对手机"
+            : "开始配对手机"}
         </button>
         {c.error && <p role="alert" className="mt-3 max-w-[390px] text-[12.5px] text-danger">{c.error}</p>}
         {variant === "onboarding" && (
@@ -939,10 +939,10 @@ export function PhoneSetupFlowView({
               }}
               className="mt-2.5 text-[12.5px] text-ink-secondary hover:text-ink"
             >
-              Not now
+              暂时跳过
             </button>
             <p className="mt-2 text-[11.5px] text-ink-secondary">
-              You can resume anytime from Settings → Phone.
+              你可以随时在“应用设置 → 手机互联”中重新发起配对。
             </p>
           </>
         )}

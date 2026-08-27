@@ -41,14 +41,14 @@ export function pendingApprovals(messages: Message[]): Pending[] {
 
 function label(tool: string): string {
   const nice: ApprovalLabels = {
-    Bash: "Command approval requested",
-    shell: "Command approval requested",
-    Read: "File-read approval requested",
-    Write: "File-change approval requested",
-    Edit: "File-change approval requested",
-    edit: "File-change approval requested",
+    Bash: "申请执行命令",
+    shell: "申请执行命令",
+    Read: "申请读取文件",
+    Write: "申请修改文件",
+    Edit: "申请修改文件",
+    edit: "申请修改文件",
   };
-  return nice[tool] ?? "Approval requested";
+  return nice[tool] ?? "申请权限审批";
 }
 
 export const PendingApprovalPanel = memo(function PendingApprovalPanel({
@@ -63,10 +63,10 @@ export const PendingApprovalPanel = memo(function PendingApprovalPanel({
   return (
     <div className="rounded-t-2xl border-b border-hairline/50 bg-control/40 px-4 py-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] uppercase tracking-[0.18em] text-ink-secondary">Pending approval</span>
+        <span className="text-[11px] uppercase tracking-[0.18em] text-ink-secondary">等待授权审批</span>
         {count > 1 && (
           <span className="rounded-full bg-control px-1.5 py-0.5 text-[11px] tabular-nums text-ink-secondary">
-            {index + 1} of {count}
+            {index + 1} / {count}
           </span>
         )}
         <span className="text-[13px] text-ink">{label(pending.tool)}</span>
@@ -108,28 +108,28 @@ export function PendingApprovalActions({
   return (
     <div className="flex flex-wrap items-center justify-end gap-2 px-2 py-2">
       <button onClick={onCancelTurn} className={cn(base, "text-ink-secondary hover:bg-control hover:text-ink")}>
-        Cancel turn
+        取消本轮
       </button>
       <button
         onClick={() => decide("deny")}
         className={cn(base, "border border-danger/40 text-danger hover:bg-danger/10")}
       >
-        Deny
+        拒绝
       </button>
       {bot && pending.allowKey && (
         <button
           onClick={() => decide("allow", true)}
-          title={`Stop asking ${bot.name} about ${pending.allowKey}`}
+          title={`不再询问 ${bot.name} 关于 ${pending.allowKey} 的权限`}
           className={cn(base, "border border-hairline/50 text-ink hover:bg-control")}
         >
-          Always allow
+          始终允许
         </button>
       )}
       <button
         onClick={() => decide("allow")}
         className={cn(base, "bg-accent font-medium text-white hover:brightness-110")}
       >
-        Allow once
+        本次允许
       </button>
     </div>
   );

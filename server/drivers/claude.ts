@@ -53,6 +53,9 @@ export function claudeSignedIn(
   env: NodeJS.ProcessEnv,
   run: typeof execCli = execCli,
 ): Promise<boolean> {
+  if (env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY) {
+    return Promise.resolve(true);
+  }
   return new Promise((resolve) => {
     run(cli, ["auth", "status", "--json"], { timeout: 8000, env }, (_error, stdout) => {
       try {
@@ -67,13 +70,7 @@ export function claudeSignedIn(
   });
 }
 
-/** The CLI environment shared by auth probes and real turns.
- *
- * Subscription users can be billed pay-as-you-go if an inherited API key
- * leaks through, and a nested CLI must not inherit this session's identity.
- * Keeping the probe and turn environments identical prevents setup from
- * claiming an API-key login that the turn itself would deliberately remove.
- */
+/** The CLI environment shared by auth probes and real turns. */
 function claudeEnvironment(
   model?: string | null,
   source: NodeJS.ProcessEnv = process.env,
@@ -81,11 +78,9 @@ function claudeEnvironment(
   const env: NodeJS.ProcessEnv = { ...source, PATH: augmentedPath(), NPM_CONFIG_LOGLEVEL: "error" };
   delete env.CLAUDECODE;
   delete env.CLAUDE_CODE_ENTRYPOINT;
-  // The harness process may hold workspace credentials (xai/box/voice keys,
-  // env-injected at boot); none of them are this CLI's to see.
   stripWorkspaceCredentialEnv(env);
   const applied = applyClaudeInject(env, model);
-  if (!applied.injected) delete env.ANTHROPIC_API_KEY;
+  if (!applied.injected && !source.ANTHROPIC_API_KEY) delete env.ANTHROPIC_API_KEY;
   return env;
 }
 

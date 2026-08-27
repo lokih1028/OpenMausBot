@@ -21,6 +21,7 @@
   },
   "packageManager": "pnpm@10.33.0",
   "scripts": {
+    "start": "node scripts/start-all.mjs",
     "clean": "node scripts/clean.mjs",
     "lint": "oxlint .",
     "check:contrast": "node scripts/check-contrast.mjs",

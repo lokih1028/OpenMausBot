@@ -6,15 +6,14 @@ import tailwindcss from "@tailwindcss/vite";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export default defineConfig({
-  root: __dirname,
-  base: "./",
+export default defineConfig(({ command }) => ({
+  base: command === "build" ? "./" : "/",
+  plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {
       input: path.resolve(__dirname, "index.html"),
     },
   },
-  plugins: [react(), tailwindcss()],
   test: {
     environment: "node",
     include: [
@@ -54,4 +53,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

@@ -1,9 +1,30 @@
-import { spawn } from "node:child_process";
+import { execSync, spawn } from "node:child_process";
 import http from "node:http";
 import process from "node:process";
 
 const isWindows = process.platform === "win32";
 const npxCmd = isWindows ? "npx.cmd" : "npx";
+
+// 清理可能占用的旧端口残留
+function freePort(port) {
+  if (!isWindows) return;
+  try {
+    const stdout = execSync(`netstat -ano | findstr :${port}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    const lines = stdout.trim().split("\n");
+    for (const line of lines) {
+      const parts = line.trim().split(/\s+/);
+      const pid = parts[parts.length - 1];
+      if (pid && pid !== "0" && Number(pid) !== process.pid) {
+        try {
+          execSync(`taskkill /F /PID ${pid}`, { stdio: "ignore" });
+        } catch {}
+      }
+    }
+  } catch {}
+}
+
+console.log("\x1b[36m%s\x1b[0m", "正在检查并清理端口占用 (8799, 8800, 5199)...");
+[8799, 8800, 5199].forEach(freePort);
 
 console.log("\x1b[36m%s\x1b[0m", "[1/3] 正在启动 OpenMausBot 本地后端内核服务 (127.0.0.1:8799)...");
 

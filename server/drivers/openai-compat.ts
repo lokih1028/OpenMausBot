@@ -61,7 +61,7 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
   metadata: {
     displayName: "OpenAI-compatible (OpenRouter / Groq)",
     supportsMultipleInstances: true,
-    access: "custom",
+    access: "subscription",
   },
   models: DEFAULT_MODELS,
   // No CLI to install — the "install" is getting a free API key.

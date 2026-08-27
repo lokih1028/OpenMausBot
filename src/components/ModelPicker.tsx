@@ -151,14 +151,14 @@ export function ModelPicker({
     const selectedIsCustom = instance?.models.options.some(
       (option) => option.id === selection.model && option.custom,
     );
-    setPane(selectedIsCustom || isCustomOnly(instance) || official.length === 0 ? "custom" : "main");
+    setPane(selectedIsCustom || (official.length === 0 && isCustomOnly(instance)) ? "custom" : "main");
     resetList();
   };
 
   const selectRail = (instance: InstanceInfo) => {
     setRailId(instance.instanceId);
     const official = instance.models.options.filter((option) => !option.custom);
-    setPane(isCustomOnly(instance) || official.length === 0 ? "custom" : "main");
+    setPane(official.length === 0 && isCustomOnly(instance) ? "custom" : "main");
     resetList();
   };
 
@@ -193,7 +193,7 @@ export function ModelPicker({
       : needsCli(railInstance) || needsSignIn(railInstance)
     : false;
   const canOpenCustom = Boolean(railInstance && !needsCli(railInstance));
-  const canReturnToOfficial = official.length > 0 && !isCustomOnly(railInstance);
+  const canReturnToOfficial = official.length > 0;
 
   const renderRow = (option: ModelOption) => (
     <ModelRow
